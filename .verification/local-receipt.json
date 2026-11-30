@@ -1,8 +1,8 @@
 {
   "schemaVersion": "local-verification-receipt/v1",
-  "timestamp": "2026-11-26T15:43:09.394Z",
-  "commitSha": "2f55feead2e249f361458e6f394ca885bc9f5302",
-  "branch": "docs/align-and-organize-documentation",
+  "timestamp": "2026-11-30T23:33:10.967Z",
+  "commitSha": "03f63f8f90a330e6c43da5b984c68f6a92028a91",
+  "branch": "feat/integrations-examples-and-a11y-lifecycle",
   "toolchain": {
     "node": "v26.13.1",
     "pnpm": "11.28.6",
@@ -11,21 +11,21 @@
   },
   "inputDigest": "sha256:b88da9d0cea0880ff46f88361000eac887053f668a1680a645090546bbc834e0",
   "workingTree": "clean",
-  "treeDigest": "sha256:ca251df3a580324eeac9ef1df503b91330dde4617edeabcc1578366e37747f1c",
+  "treeDigest": "sha256:e537dbc0f9dc536c66bd512d625c3de8ea3b81c798d57161eca30e494b1afc95",
   "suites": [
     {
       "name": "1. Monorepo Typecheck (all workspace projects)",
-      "durationSec": 30.27,
+      "durationSec": 28.68,
       "status": "passed"
     },
     {
       "name": "2. Workspace Package Boundaries Check & Test",
-      "durationSec": 0.91,
+      "durationSec": 0.96,
       "status": "passed"
     },
     {
       "name": "3. Package Boundary Unit Test Suite",
-      "durationSec": 3.75,
+      "durationSec": 3.66,
       "status": "passed"
     },
     {
@@ -35,70 +35,70 @@
     },
     {
       "name": "5. Core Artifact Parity Check",
-      "durationSec": 0.06,
+      "durationSec": 0.07,
       "status": "passed"
     },
     {
       "name": "6. React Production Artifact Boundary Check",
-      "durationSec": 0.33,
-      "status": "passed"
-    },
-    {
-      "name": "7. React WebMCP Isolation Check",
-      "durationSec": 0.03,
-      "status": "passed"
-    },
-    {
-      "name": "8. AI SDK & Tool Protocol Contract Check",
-      "durationSec": 5.97,
-      "status": "passed"
-    },
-    {
-      "name": "9. React Aria Hydration Reference Check",
-      "durationSec": 21.23,
-      "status": "passed"
-    },
-    {
-      "name": "10. Documentation Snippets Check",
-      "durationSec": 1.54,
-      "status": "passed"
-    },
-    {
-      "name": "11. Durable Operations Evidence Schema Test",
       "durationSec": 0.35,
       "status": "passed"
     },
     {
+      "name": "7. React WebMCP Isolation Check",
+      "durationSec": 0.04,
+      "status": "passed"
+    },
+    {
+      "name": "8. AI SDK & Tool Protocol Contract Check",
+      "durationSec": 5.68,
+      "status": "passed"
+    },
+    {
+      "name": "9. React Aria Hydration Reference Check",
+      "durationSec": 31,
+      "status": "passed"
+    },
+    {
+      "name": "10. Documentation Snippets Check",
+      "durationSec": 1.35,
+      "status": "passed"
+    },
+    {
+      "name": "11. Durable Operations Evidence Schema Test",
+      "durationSec": 0.34,
+      "status": "passed"
+    },
+    {
       "name": "12. Core Element Unit Contract Test",
-      "durationSec": 1.97,
+      "durationSec": 2.15,
       "status": "passed"
     },
     {
       "name": "13. Element Interop Packed Consumer Contract",
-      "durationSec": 21.16,
+      "durationSec": 18.29,
       "status": "passed"
     },
     {
       "name": "14. Element Host Lifecycle Contract",
-      "durationSec": 20.87,
+      "durationSec": 24.4,
       "status": "passed"
     },
     {
       "name": "15. Element Host Browser Contract",
-      "durationSec": 24.98,
+      "durationSec": 27.54,
       "status": "passed"
     },
     {
       "name": "16. V1 Supply Chain & Pinned Action Policy Audit",
-      "durationSec": 0.15,
+      "durationSec": 0.22,
       "status": "passed"
     },
     {
       "name": "17. Release Safety Regression Suite (current test set)",
-      "durationSec": 79.02,
+      "durationSec": 78.73,
       "status": "passed"
     }
   ],
   "status": "passed",
-  "receiptDigest": "sha256:c0af24c56f0f43ae5244ffdba17d85f6b9aadee901235204be65eba88dd16541"
+  "receiptDigest": "sha256:5cc91ab79b92f2fdffe20dff2f85279196d34061e6df31f34834e245109b0c93"
 }
