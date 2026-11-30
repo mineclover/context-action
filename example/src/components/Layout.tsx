@@ -102,6 +102,27 @@ const NAV_ITEMS: NavItem[] = [
       'createScopedContext, useDismissLayer, useRovingFocus, usePointerGesture & Dual-Lane fast/orchestrated',
   },
   {
+    path: '/integrations/chunk-stream-chat',
+    label: '⚡ Chunk-Stream AI Chat',
+    category: 'architecture',
+    description:
+      'Optimistic turns, grapheme Typewriter streaming, Last-Event-ID resume & inline tool-protocol approval',
+  },
+  {
+    path: '/integrations/tool-policy-code-editor',
+    label: '🛡️ Tool Policy Code Editor (200 Calls)',
+    category: 'architecture',
+    description:
+      '200-call live code editor pipeline with policy-gated approvals, diff viewer & sandboxed preview',
+  },
+  {
+    path: '/integrations/openai-oauth-html-studio',
+    label: '🔐 OpenAI OAuth × WebMCP HTML',
+    category: 'architecture',
+    description:
+      'Sign in with ChatGPT (PKCE), openai-oauth local proxy, and embedded WebMCP real-time HTML studio',
+  },
+  {
     path: '/integrations/preact-web-components',
     label: '🧩 Preact Web Components',
     category: 'architecture',

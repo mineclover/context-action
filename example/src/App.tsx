@@ -279,6 +279,21 @@ const WebMCPScopePage = lazy(
 const AISDKToolsPage = lazy(
   () => import('./pages/integrations/ai-sdk/AISDKToolsPage')
 );
+const ChunkStreamChatPage = lazy(
+  () => import('./pages/integrations/chunk-stream-chat/ChunkStreamChatPage')
+);
+const ToolPolicyCodeEditorPage = lazy(
+  () =>
+    import(
+      './pages/integrations/tool-policy-code-editor/ToolPolicyCodeEditorPage'
+    )
+);
+const OpenAIOAuthHtmlStudioPage = lazy(
+  () =>
+    import(
+      './pages/integrations/openai-oauth-html-studio/OpenAIOAuthHtmlStudioPage'
+    )
+);
 
 // Integrations - Advanced (separate chunk for advanced features)
 const FormBuilderDemoPage = lazy(() =>
@@ -677,6 +692,18 @@ function AppContent() {
             <Route
               path="/integrations/ai-sdk-tools"
               element={<AISDKToolsPage />}
+            />
+            <Route
+              path="/integrations/chunk-stream-chat"
+              element={<ChunkStreamChatPage />}
+            />
+            <Route
+              path="/integrations/tool-policy-code-editor"
+              element={<ToolPolicyCodeEditorPage />}
+            />
+            <Route
+              path="/integrations/openai-oauth-html-studio"
+              element={<OpenAIOAuthHtmlStudioPage />}
             />
             <Route path="/integrations/business/chat" element={<ChatPage />} />
             <Route

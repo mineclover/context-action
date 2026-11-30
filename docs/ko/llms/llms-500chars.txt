@@ -140,7 +140,13 @@ Sections: 언제 쓰는가 | 핵심 개념 | Context-Layered에서의 역할 분
 # 저장소 표면 카탈로그 (API · 예제 · 관리 문서 기준 규격)
 Sections: 5대 기본 원칙 | 기본 규격 | 표면 1: 레포지토리 API 전체 구성 (19개 패키지) | 표면 2: 예제가 설명하는 것 | 표면 3: 관리되는 문서 구조 | 검증 명령
 
-상태: Active 스펙 / 결정 ID: CA-SURFACE-CATALOG-001 소유자: Framework Architecture & Documentation Governance 정식 JSON 카탈로그: - catalog/repository-surface/api-surface.v1.json - catalog/repository-surface/example-surface.v1.json - catalog/repository-surface/document-surface.v1.json 이 문서는 저장소 내 세 가지 핵심 표면의 원칙, 기본 규격(스키마·분류·검증 규칙), 그리고 전체 목록을 정의합니다. 1. API 전체 구성: 19개 워크스페이스 패키지(packages/), 공개 exports 서브패스, 워크스페이스 의존성, 안정성 등급 2. 예제가 설명하는 것: example/ 앱 내 13개 의미 그룹(78개 정식 라우트 전체), 독립 데모 2종(demos/bolt-style-ed...
+상태: Active 스펙 / 결정 ID: CA-SURFACE-CATALOG-001 소유자: Framework Architecture & Documentation Governance 정식 JSON 카탈로그: - catalog/repository-surface/api-surface.v1.json - catalog/repository-surface/example-surface.v1.json - catalog/repository-surface/document-surface.v1.json 이 문서는 저장소 내 세 가지 핵심 표면의 원칙, 기본 규격(스키마·분류·검증 규칙), 그리고 전체 목록을 정의합니다. 1. API 전체 구성: 19개 워크스페이스 패키지(packages/), 공개 exports 서브패스, 워크스페이스 의존성, 안정성 등급 2. 예제가 설명하는 것: example/ 앱 내 13개 의미 그룹(80개 정식 라우트 전체), 독립 데모 2종(demos/bolt-style-ed...
+
+===================[ DOC: ko/context-layered/screen-reader-accessibility-lifecycle.md ]===================
+# 스크린리더 관점 기능 설계 및 작성 방법론
+Sections: 선형 접근성 관점의 5단계 기능 정의 · 설계 방법론 | 적용 예시: 인라인 체크리스트 (토글 · 빠른 추가 · 삭제 · 권한 차단) | 2단계 검증 프로파일 (pilot-default vs accessibility-first) | Context-Action 6계층에 매핑되는 6단계 라이프사이클 (L0–L5) | 핵심 작성 규칙 | 뷰 계층 콘텐츠 · 접근성 i18n 패턴
+
+Status: Optional Profile / Design Approach Spec / Decision IDs: CA-IIC-, CA-SPEC-EVIDENCE-001 관련 가이드: - 상호작용 의도 계약(IIC) - 상호작용 의도 계약에서 구현까지의 흐름 - 스펙 기반 코드 작성 가이드 - 스펙·이슈·문서 관리 - 폴더 구조 > [!NOTE] > 선택적 설계 관점 (기본 중심 표준 아님): 이 문서는 기존 Context-Action 아키텍처나 시각 중심 워크플로를 대체하는 의무 표준이 아니라, 필요할 때 선택해 적용할 수 있는 설계 렌즈이자 옵션 프로파일 접근법입니다. 복잡한 상호작용을 1차원 구조로 단순화하거나, 키보드·보조공학·A2UI/에이전트 표면의 의미 계약을 명확히 정의하고 싶을 때 선택적으로 활용합니다. 스크린리더는 시각적 배치를 걷어내고 화면을 1차원 선형 접근성 트리(Accessibility Tree)—랜드마크, 헤딩 계층, 시맨틱 Role, 접근 가능한 이름(...
 
 ===================[ DOC: ko/context-layered/spec-to-code-authoring-guide.md ]===================
 # 스펙 기반 코드 작성 가이드 (Spec-to-Code Authoring Guide)

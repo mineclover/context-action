@@ -294,6 +294,7 @@ const CONTEXT_LAYERED_GROUPS = {
       items: [
         { text: 'Usecase and Recipe Profile', link: '/en/context-layered/usecase-recipe-profile' },
         { text: 'Integration Profiles', link: '/en/context-layered/integration-profiles' },
+        { text: 'Screen-Reader-Lens Feature Design (Optional)', link: '/en/context-layered/screen-reader-accessibility-lifecycle' },
         { text: 'Tool-Calling Web Studio Convention', link: '/en/context-layered/usecase-tool-calling-web-studio' },
         { text: 'Panel Layout Preference Convention', link: '/en/context-layered/usecase-panel-layout' },
         { text: 'Migration Guide', link: '/en/context-layered/migration-guide' },
@@ -357,6 +358,7 @@ const CONTEXT_LAYERED_GROUPS = {
       items: [
         { text: 'Usecase 및 Recipe Profile', link: '/ko/context-layered/usecase-recipe-profile' },
         { text: 'Integration Profile', link: '/ko/context-layered/integration-profiles' },
+        { text: '스크린리더 관점 기능 설계 방법론 (선택)', link: '/ko/context-layered/screen-reader-accessibility-lifecycle' },
         { text: 'Tool Calling Web Studio 컨벤션', link: '/ko/context-layered/usecase-tool-calling-web-studio' },
         { text: '패널 레이아웃 Preference 컨벤션', link: '/ko/context-layered/usecase-panel-layout' },
         { text: '마이그레이션 가이드', link: '/ko/context-layered/migration-guide' },

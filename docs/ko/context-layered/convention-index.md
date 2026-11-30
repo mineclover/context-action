@@ -39,6 +39,7 @@ Context-Action은 **핵심 3축**을 중심으로 도메인 크기에 맞게 **3
 | 지속되는 아키텍처 경계 또는 compatibility 예외 | [아키텍처 결정 기록](/ko/context-layered/decisions/) | 연결된 package/guide와 집중 증거 |
 | 기능, 버그, workflow 계약 | [스펙·이슈·문서 관리](/ko/context-layered/change-management-convention) | 변경 분류에 맞는 gate |
 | UX 동작, 암묵적 합의, 설계 접근성 트레이드오프 | [상호작용 의도 계약(IIC) 컨벤션](/ko/context-layered/interaction-intent-contract) | 의도·발견 가능성·화면 기술 후속 증거 |
+| 스크린리더 선형 관점 기능 정의·포커스 복귀·프로파일 선택(`pilot-default` / `accessibility-first`) **(선택적 접근법)** | [스크린리더 관점 기능 설계 방법론](/ko/context-layered/screen-reader-accessibility-lifecycle) | 선택 적용: 단일 `aria-live`, `RefContext` 포커스 복귀, `a11y-surface-spec` |
 | `ttsc-ex` · `oa-sdk` 계약 잠금, 인텐트 분리, 레이아웃 위계 동기화 | [통합 트라이어드 자율 동기화 가이드](/ko/context-layered/triad-evidence-sync-guide) | `pnpm docs:management && pnpm llms:check && pnpm convention:check` |
 | canonical example/usecase | [Implementation Convention](/ko/context-layered/implementation-convention) | `pnpm convention:check`와 example check |
 | 표준 테스트 계층(`T1`–`T4`) 및 시나리오(`S1`–`S6`) | [테스트 컨벤션 및 시나리오 표준](/ko/context-layered/testing-convention) | `pnpm convention:check`와 경계별 테스트 스위트 |
@@ -101,6 +102,8 @@ PR 전 로컬 우선 검증 및 영수증 발급([Local-First Verification Polic
   - 전체 구조를 상위 개념에서 설명
 - [Integration Profile](/ko/context-layered/integration-profiles)
   - 외부 도메인 lifecycle·소유권·호환성·증빙을 versioned catalog로 공급
+- [스크린리더 관점 기능 설계 및 작성 방법론 (선택)](/ko/context-layered/screen-reader-accessibility-lifecycle)
+  - 선택 적용 가능한 5단계 선형 접근성 기능 정의 방법론, `RefContext` 포커스 연속성, 단일 `aria-live` 예산 및 `pilot-default` vs `accessibility-first` 프로파일 가이드
 - [마이그레이션 가이드](/ko/context-layered/migration-guide)
   - 기존 코드에서 이 구조로 옮기는 기준
 
@@ -145,7 +148,7 @@ pnpm convention:check
 | 구분 | 해당 컨벤션 | 검증 방식 |
 | --- | --- | --- |
 | **레포 내 CI 강제 (`CI-Enforced`)** | `package-boundary-convention`, `repository-surface-catalog` (`CA-SURFACE-CATALOG-001`), `documentation-development-conventions`, `implementation-convention` (`example/src` + `packages/template-react/src` 대상 7대 구조·AST 규칙 및 fail-closed `layered-surface-classification.json` / `rule-exceptions.json`), `change-management-convention`, `LOCAL_FIRST_VERIFICATION_POLICY` | 자동 스크립트 및 PR CI: `pnpm package-boundary:check`, `pnpm verify:surface-catalog`, `pnpm convention:check`(외부 소비자는 `--root <dir>`), `pnpm docs:check`, `pnpm verify:doc-snippets`, `pnpm change:traceability`, `pnpm verify:quick` / `pnpm verify:receipt` |
-| **권고 / 크로스-레포 (`Advisory / Cross-Repo`)** | 4-역할 훅(`Guard`/`Command`/`Observer`/`Result`), `BusinessActionIntent` vs. `LayoutActionIntent` 분리, 도메인 이벤트, `interaction-intent-contract`(IIC 체크리스트), 2-Second State Rule(`CA-SPEC-EVIDENCE-001`), `triad-evidence-sync-guide`(`ttsc-ex` · `oa-sdk`), `usecase-panel-layout` | 설계·PR 리뷰 가이드, `packages/template-react` 표준 스타터 참조 및 인접 워크스페이스 도구 기준; `context-action` 로컬 CI는 저장소 내 문서/컨벤션 정합성만 검증 |
+| **권고 / 크로스-레포 (`Advisory / Cross-Repo`)** | 4-역할 훅(`Guard`/`Command`/`Observer`/`Result`), `BusinessActionIntent` vs. `LayoutActionIntent` 분리, 도메인 이벤트, `interaction-intent-contract`(IIC 체크리스트), 2-Second State Rule(`CA-SPEC-EVIDENCE-001`), `triad-evidence-sync-guide`(`ttsc-ex` · `oa-sdk`), `usecase-panel-layout`, 선택형 `screen-reader-accessibility-lifecycle` 설계 렌즈 | 설계·PR 리뷰 가이드, `packages/template-react` 표준 스타터 참조 및 인접 워크스페이스 도구 기준; `context-action` 로컬 CI는 저장소 내 문서/컨벤션 정합성만 검증 |
 
 ## 팀 컨벤션으로 굳힐 때 읽는 순서
 
