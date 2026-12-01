@@ -9,5 +9,8 @@ export default defineConfig({
   fixedExtension: false,
   sourcemap: true,
   treeshake: true,
+  // Hermes / React Native friendly output: no Node-specific target or globals.
+  target: 'es2022',
+  platform: 'neutral',
   outDir: 'dist',
 });
