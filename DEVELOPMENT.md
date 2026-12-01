@@ -17,7 +17,7 @@ context-action/
 │   ├── xstate/, ai-sdk/, webmcp/
 │   ├── style-testing/
 │   └── live-code-editor/, openrouter-browser-storage/, template-react/
-├── example/                           # Comprehensive example app (78 canonical routes)
+├── example/                           # Comprehensive example app (81 canonical routes)
 ├── demos/                             # Standalone demos (e.g., bolt-style-editor)
 ├── skills/                            # Context-Action Implementation Playbook skills
 ├── releases/                          # Protected release guide and cohort manifests
