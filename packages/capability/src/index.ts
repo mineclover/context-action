@@ -9,6 +9,7 @@ export type { BindCapabilityActionOptions } from './action-lifecycle.js';
 export { bindCapabilityAction } from './action-lifecycle.js';
 export type {
   CapabilityClient,
+  CapabilityClientMetrics,
   CapabilityClientOptions,
   CapabilitySubscriptionHandle,
 } from './client.js';
@@ -53,6 +54,9 @@ export type {
 } from './gateway.js';
 export { createCapabilityGateway } from './gateway.js';
 export type {
+  BatchingTransport,
+  BatchingTransportMetrics,
+  BatchingTransportOptions,
   CancelMessage,
   CapabilityFaultPolicy,
   CapabilityMessage,
@@ -61,6 +65,7 @@ export type {
   CapabilityWireEnvelope,
   CapabilityWireMessageKind,
   DiscoverMessage,
+  EventBatchMessage,
   EventMessage,
   FaultInjectableTransport,
   HandshakeMessage,
@@ -73,6 +78,7 @@ export type {
   UnsubscribeMessage,
 } from './messages.js';
 export {
+  createBatchingTransport,
   createFaultInjectableTransport,
   createMemoryTransportPair,
 } from './messages.js';

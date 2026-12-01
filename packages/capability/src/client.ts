@@ -13,6 +13,7 @@ import type {
   CapabilityMessage,
   CapabilityTransport,
   DiscoverMessage,
+  EventBatchMessage,
   EventMessage,
   HandshakeMessage,
   ResponseMessage,
@@ -33,8 +34,20 @@ export interface CapabilityClientOptions {
   readonly clientOrigin?: string;
   readonly protocolVersion?: string;
   readonly defaultTimeoutMs?: number;
+  readonly dedupeIdempotentInFlight?: boolean;
+  readonly enforceLatestWins?: boolean;
   readonly onTrace?: (entry: CapabilityTraceEntry) => void;
   readonly now?: () => number;
+}
+
+export interface CapabilityClientMetrics {
+  readonly requestsInitiated: number;
+  readonly wireRequestsSent: number;
+  readonly singleFlightHits: number;
+  readonly latestWinsCancelled: number;
+  readonly eventsReceived: number;
+  readonly eventsDropped: number;
+  readonly eventBatchesReceived: number;
 }
 
 export interface CapabilitySubscriptionHandle {
@@ -61,6 +74,8 @@ export interface CapabilityClient {
   onEvent(listener: (message: EventMessage) => void): () => void;
   getConnectionId(): string | null;
   getPendingCount(): number;
+  getMetrics(): CapabilityClientMetrics;
+  resetMetrics(): void;
 }
 
 interface PendingRequestEntry {
@@ -82,10 +97,20 @@ export function createCapabilityClient(
   const protocolVersion = options.protocolVersion ?? 'capability-wire/v1';
   const defaultTimeoutMs = options.defaultTimeoutMs ?? 5000;
   const clientOrigin = options.clientOrigin ?? 'app://local';
+  const dedupeIdempotentInFlight = options.dedupeIdempotentInFlight ?? true;
+  const enforceLatestWins = options.enforceLatestWins ?? true;
 
   let connectionId: string | null = null;
   let counter = 0;
   let lastEventSequence = 0;
+
+  let requestsInitiated = 0;
+  let wireRequestsSent = 0;
+  let singleFlightHits = 0;
+  let latestWinsCancelled = 0;
+  let eventsReceived = 0;
+  let eventsDropped = 0;
+  let eventBatchesReceived = 0;
 
   let pendingHandshake:
     | { resolve: (id: string) => void; reject: (err: CapabilityError) => void }
@@ -96,6 +121,11 @@ export function createCapabilityClient(
   >();
   const pendingRequests = new Map<string, PendingRequestEntry>();
   const settledRequests = new Set<string>();
+  const singleFlightPromises = new Map<string, Promise<CapabilityInvokeResult<any>>>();
+  const latestWinsInFlight = new Map<
+    string,
+    { readonly requestId: string; readonly cancelSuperseded: () => void }
+  >();
   const pendingSnapshots = new Map<
     string,
     { resolve: (items: readonly SnapshotItem[]) => void; reject: (err: CapabilityError) => void }
@@ -295,6 +325,7 @@ export function createCapabilityClient(
 
   const handleEvent = (message: EventMessage): void => {
     if (message.sequence <= lastEventSequence) {
+      eventsDropped += 1;
       trace({
         stage: 'event_dropped',
         capabilityId: message.capabilityId,
@@ -308,6 +339,7 @@ export function createCapabilityClient(
     if (contract?.event) {
       const checked = contract.event.validate(message.payload);
       if (!checked.ok) {
+        eventsDropped += 1;
         trace({
           stage: 'event_dropped',
           capabilityId: message.capabilityId,
@@ -318,6 +350,7 @@ export function createCapabilityClient(
       }
     }
     lastEventSequence = message.sequence;
+    eventsReceived += 1;
     trace({
       stage: 'event_received',
       capabilityId: message.capabilityId,
@@ -335,6 +368,20 @@ export function createCapabilityClient(
     }
     for (const listener of [...globalEventListeners]) {
       listener(message);
+    }
+  };
+
+  const handleEventBatch = (message: EventBatchMessage): void => {
+    eventBatchesReceived += 1;
+    trace({
+      stage: 'event_batch_received',
+      connectionId: message.connectionId,
+      detail: `Unpacking batch of ${message.events.length} event(s)${
+        message.droppedCount ? ` (${message.droppedCount} coalesced on host)` : ''
+      }`,
+    });
+    for (const ev of message.events) {
+      handleEvent(ev);
     }
   };
 
@@ -357,6 +404,9 @@ export function createCapabilityClient(
         break;
       case 'event':
         handleEvent(message);
+        break;
+      case 'event_batch':
+        handleEventBatch(message);
         break;
       default:
         break;
@@ -476,12 +526,47 @@ export function createCapabilityClient(
         });
       }
 
-      const requestId = nextId('req');
       const activeConnId = connectionId;
       const timeoutMs = invokeOptions.timeoutMs ?? contract.execution.timeoutMs ?? defaultTimeoutMs;
       const idempotent = contract.execution.idempotent;
+      requestsInitiated += 1;
 
-      return new Promise<CapabilityInvokeResult<Result>>((resolve, reject) => {
+      const canSingleFlight =
+        dedupeIdempotentInFlight
+        && idempotent
+        && contract.execution.concurrency !== 'latest-wins'
+        && !invokeOptions.signal;
+      const singleFlightKey = canSingleFlight
+        ? `${capabilityId}::${contract.version}::${invokeOptions.sessionId ?? ''}::${JSON.stringify(parsedInput.value)}`
+        : null;
+
+      if (singleFlightKey) {
+        const existingPromise = singleFlightPromises.get(singleFlightKey);
+        if (existingPromise) {
+          singleFlightHits += 1;
+          trace({
+            stage: 'request_coalesced',
+            capabilityId,
+            actionId: invokeOptions.actionId,
+            sessionId: invokeOptions.sessionId,
+            connectionId: activeConnId,
+            detail: 'Reused in-flight idempotent capability promise (single-flight)',
+          });
+          return existingPromise as Promise<CapabilityInvokeResult<Result>>;
+        }
+      }
+
+      if (enforceLatestWins && contract.execution.concurrency === 'latest-wins') {
+        const prevLatest = latestWinsInFlight.get(capabilityId);
+        if (prevLatest) {
+          latestWinsInFlight.delete(capabilityId);
+          prevLatest.cancelSuperseded();
+        }
+      }
+
+      const requestId = nextId('req');
+
+      const invokePromise = new Promise<CapabilityInvokeResult<Result>>((resolve, reject) => {
         let timerHandle: unknown;
         let unsubAbort: () => void = () => {};
         let settled = false;
@@ -489,6 +574,12 @@ export function createCapabilityClient(
         const cleanup = (): void => {
           cancelTimer(timerHandle);
           unsubAbort();
+          if (latestWinsInFlight.get(capabilityId)?.requestId === requestId) {
+            latestWinsInFlight.delete(capabilityId);
+          }
+          if (singleFlightKey) {
+            singleFlightPromises.delete(singleFlightKey);
+          }
         };
 
         const settleResolve = (value: CapabilityInvokeResult<Result>): void => {
@@ -517,6 +608,47 @@ export function createCapabilityClient(
           reject: settleReject,
           cleanup,
         });
+
+        if (enforceLatestWins && contract.execution.concurrency === 'latest-wins') {
+          latestWinsInFlight.set(capabilityId, {
+            requestId,
+            cancelSuperseded: () => {
+              latestWinsCancelled += 1;
+              trace({
+                stage: 'cancel_sent',
+                capabilityId,
+                requestId,
+                actionId: invokeOptions.actionId,
+                connectionId: activeConnId,
+                detail: 'Superseded by newer latest-wins request',
+              });
+              if (connectionId && options.transport.getState() === 'connected') {
+                void options.transport
+                  .send({
+                    type: 'cancel',
+                    connectionId,
+                    requestId,
+                    capabilityId,
+                    sessionId: invokeOptions.sessionId,
+                    reason: 'Superseded by latest-wins request',
+                    timestamp: now(),
+                  })
+                  .catch(() => {});
+              }
+              settleReject(
+                createCapabilityError(
+                  'cancelled',
+                  `Capability "${capabilityId}" was superseded by a newer latest-wins request.`,
+                  {
+                    capabilityId,
+                    requestId,
+                    actionId: invokeOptions.actionId,
+                  },
+                ),
+              );
+            },
+          });
+        }
 
         if (timeoutMs > 0) {
           timerHandle = scheduleTimer(() => {
@@ -583,6 +715,8 @@ export function createCapabilityClient(
           connectionId: activeConnId,
         });
 
+        wireRequestsSent += 1;
+
         void options.transport
           .send({
             type: 'request',
@@ -612,6 +746,12 @@ export function createCapabilityClient(
             );
           });
       });
+
+      if (singleFlightKey) {
+        singleFlightPromises.set(singleFlightKey, invokePromise);
+      }
+
+      return invokePromise;
     },
     async subscribe(capabilityId, input, onEvent) {
       const contract = options.registry.get(capabilityId);
@@ -710,6 +850,26 @@ export function createCapabilityClient(
     },
     getPendingCount() {
       return pendingRequests.size;
+    },
+    getMetrics() {
+      return {
+        requestsInitiated,
+        wireRequestsSent,
+        singleFlightHits,
+        latestWinsCancelled,
+        eventsReceived,
+        eventsDropped,
+        eventBatchesReceived,
+      };
+    },
+    resetMetrics() {
+      requestsInitiated = 0;
+      wireRequestsSent = 0;
+      singleFlightHits = 0;
+      latestWinsCancelled = 0;
+      eventsReceived = 0;
+      eventsDropped = 0;
+      eventBatchesReceived = 0;
     },
   };
 }

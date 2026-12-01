@@ -66,6 +66,7 @@ export function createCapabilityGateway(
   const authorizer = options.authorizer ?? createDefaultCapabilityAuthorizer();
   const providerMap = new Map<string, CapabilityProvider<any, any, any, any>>();
   const activeRequests = new Map<string, CapabilityAbortController>();
+  const cancelledRequestIds = new Set<string>();
   const activeSubscriptions = new Map<
     string,
     { readonly controller: CapabilityAbortController; readonly cleanup?: () => void }
@@ -325,6 +326,23 @@ export function createCapabilityGateway(
       return;
     }
 
+    if (cancelledRequestIds.has(message.requestId)) {
+      cancelledRequestIds.delete(message.requestId);
+      await sendErrorResponse(
+        message,
+        createCapabilityError(
+          'cancelled',
+          `Request "${message.requestId}" was cancelled prior to execution.`,
+          {
+            capabilityId: message.capabilityId,
+            requestId: message.requestId,
+            actionId: message.actionId,
+          },
+        ),
+      );
+      return;
+    }
+
     trace({
       stage: 'gateway_authorized',
       capabilityId: message.capabilityId,
@@ -413,11 +431,13 @@ export function createCapabilityGateway(
       await sendErrorResponse(message, capabilityError);
     } finally {
       activeRequests.delete(message.requestId);
+      cancelledRequestIds.delete(message.requestId);
     }
   };
 
   const handleCancel = async (message: CancelMessage): Promise<void> => {
     if (!activeConnectionId || message.connectionId !== activeConnectionId) return;
+    cancelledRequestIds.add(message.requestId);
     const controller = activeRequests.get(message.requestId);
     if (controller) {
       controller.abort(message.reason ?? 'Cancelled by client');

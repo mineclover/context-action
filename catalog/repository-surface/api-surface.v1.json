@@ -86,7 +86,8 @@
             "createCapabilityStateProjection",
             "bindCapabilityAction",
             "createMemoryTransportPair",
-            "createFaultInjectableTransport"
+            "createFaultInjectableTransport",
+            "createBatchingTransport"
           ]
         }
       ],

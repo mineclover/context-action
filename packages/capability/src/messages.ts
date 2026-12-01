@@ -1,9 +1,9 @@
 import type { CapabilityDescriptor } from './contracts.js';
 import type { SerializedCapabilityError } from './errors.js';
-import { jsonClone, scheduleMicrotask, scheduleTimer } from './runtime-env.js';
+import { cancelTimer, jsonClone, scheduleMicrotask, scheduleTimer } from './runtime-env.js';
 
 /**
- * Nine canonical message roles across the Client <-> Host Gateway boundary.
+ * Canonical message roles across the Client <-> Host Gateway boundary.
  */
 export type CapabilityWireMessageKind =
   | 'handshake'
@@ -12,6 +12,7 @@ export type CapabilityWireMessageKind =
   | 'response'
   | 'cancel'
   | 'event'
+  | 'event_batch'
   | 'subscribe'
   | 'unsubscribe'
   | 'snapshot';
@@ -79,6 +80,12 @@ export interface EventMessage extends CapabilityWireEnvelope {
   readonly payload: unknown;
 }
 
+export interface EventBatchMessage extends CapabilityWireEnvelope {
+  readonly type: 'event_batch';
+  readonly events: readonly EventMessage[];
+  readonly droppedCount?: number;
+}
+
 export interface SubscribeMessage extends CapabilityWireEnvelope {
   readonly type: 'subscribe';
   readonly phase: 'request' | 'ack';
@@ -126,6 +133,7 @@ export type CapabilityMessage =
   | ResponseMessage
   | CancelMessage
   | EventMessage
+  | EventBatchMessage
   | SubscribeMessage
   | UnsubscribeMessage
   | SnapshotMessage;
@@ -395,6 +403,182 @@ export function createFaultInjectableTransport(
         }
         transformIncoming(message, listener);
       });
+    },
+    onStateChange(listener) {
+      return inner.onStateChange(listener);
+    },
+    getState() {
+      return inner.getState();
+    },
+  };
+}
+
+export interface BatchingTransportOptions {
+  readonly eventBatchWindowMs?: number;
+  readonly coalesceByCapability?: boolean;
+  readonly maxBatchSize?: number;
+  readonly now?: () => number;
+}
+
+export interface BatchingTransportMetrics {
+  readonly wireSends: number;
+  readonly eventsEnqueued: number;
+  readonly eventsDelivered: number;
+  readonly eventsCoalesced: number;
+  readonly batchesFlushed: number;
+}
+
+export interface BatchingTransport extends CapabilityTransport {
+  flush(): Promise<void>;
+  getMetrics(): BatchingTransportMetrics;
+  resetMetrics(): void;
+  setOptions(patch: Partial<BatchingTransportOptions>): void;
+}
+
+/**
+ * Wraps a Host CapabilityTransport to coalesce and batch high-frequency outgoing `event`
+ * messages over a configurable time window, drastically reducing bridge/WebView traffic.
+ */
+export function createBatchingTransport(
+  inner: CapabilityTransport,
+  initialOptions: BatchingTransportOptions = {},
+): BatchingTransport {
+  let eventBatchWindowMs = initialOptions.eventBatchWindowMs ?? 16;
+  let coalesceByCapability = initialOptions.coalesceByCapability ?? true;
+  let maxBatchSize = initialOptions.maxBatchSize ?? 64;
+  const now = initialOptions.now ?? Date.now;
+
+  let wireSends = 0;
+  let eventsEnqueued = 0;
+  let eventsDelivered = 0;
+  let eventsCoalesced = 0;
+  let batchesFlushed = 0;
+
+  let bufferedEvents: EventMessage[] = [];
+  const coalescedIndexByKey = new Map<string, number>();
+  let droppedInCurrentBatch = 0;
+  let flushTimer: unknown;
+
+  const clearFlushTimer = (): void => {
+    cancelTimer(flushTimer);
+    flushTimer = undefined;
+  };
+
+  const resetBuffer = (): void => {
+    clearFlushTimer();
+    bufferedEvents = [];
+    coalescedIndexByKey.clear();
+    droppedInCurrentBatch = 0;
+  };
+
+  const flush = async (): Promise<void> => {
+    clearFlushTimer();
+    if (bufferedEvents.length === 0) return;
+
+    const eventsToSend = bufferedEvents;
+    const droppedCount = droppedInCurrentBatch;
+    bufferedEvents = [];
+    coalescedIndexByKey.clear();
+    droppedInCurrentBatch = 0;
+
+    if (inner.getState() !== 'connected') {
+      return;
+    }
+
+    const last = eventsToSend[eventsToSend.length - 1]!;
+    wireSends += 1;
+    batchesFlushed += 1;
+    eventsDelivered += eventsToSend.length;
+
+    await inner.send({
+      type: 'event_batch',
+      connectionId: last.connectionId,
+      timestamp: now(),
+      events: eventsToSend,
+      droppedCount: droppedCount > 0 ? droppedCount : undefined,
+    });
+  };
+
+  return {
+    flush,
+    getMetrics() {
+      return {
+        wireSends,
+        eventsEnqueued,
+        eventsDelivered,
+        eventsCoalesced,
+        batchesFlushed,
+      };
+    },
+    resetMetrics() {
+      wireSends = 0;
+      eventsEnqueued = 0;
+      eventsDelivered = 0;
+      eventsCoalesced = 0;
+      batchesFlushed = 0;
+    },
+    setOptions(patch) {
+      if (patch.eventBatchWindowMs !== undefined) {
+        eventBatchWindowMs = patch.eventBatchWindowMs;
+      }
+      if (patch.coalesceByCapability !== undefined) {
+        coalesceByCapability = patch.coalesceByCapability;
+      }
+      if (patch.maxBatchSize !== undefined) {
+        maxBatchSize = patch.maxBatchSize;
+      }
+      if (eventBatchWindowMs <= 0 && bufferedEvents.length > 0) {
+        void flush();
+      }
+    },
+    connect() {
+      return inner.connect();
+    },
+    disconnect(reason) {
+      resetBuffer();
+      return inner.disconnect(reason);
+    },
+    async send(message) {
+      if (message.type !== 'event' || eventBatchWindowMs <= 0) {
+        wireSends += 1;
+        if (message.type === 'event') {
+          eventsEnqueued += 1;
+          eventsDelivered += 1;
+        }
+        await inner.send(message);
+        return;
+      }
+
+      eventsEnqueued += 1;
+      if (coalesceByCapability) {
+        const key = `${message.capabilityId}::${message.sessionId ?? ''}`;
+        const existingIndex = coalescedIndexByKey.get(key);
+        if (existingIndex !== undefined) {
+          bufferedEvents[existingIndex] = message;
+          eventsCoalesced += 1;
+          droppedInCurrentBatch += 1;
+        } else {
+          coalescedIndexByKey.set(key, bufferedEvents.length);
+          bufferedEvents.push(message);
+        }
+      } else {
+        bufferedEvents.push(message);
+      }
+
+      if (bufferedEvents.length >= maxBatchSize) {
+        await flush();
+        return;
+      }
+
+      if (flushTimer === undefined) {
+        flushTimer = scheduleTimer(() => {
+          flushTimer = undefined;
+          void flush();
+        }, eventBatchWindowMs);
+      }
+    },
+    onMessage(listener) {
+      return inner.onMessage(listener);
     },
     onStateChange(listener) {
       return inner.onStateChange(listener);
