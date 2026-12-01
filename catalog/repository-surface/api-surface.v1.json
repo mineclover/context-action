@@ -57,6 +57,52 @@
       "verificationGate": "pnpm test:ai-sdk-integration && pnpm verify:ai-sdk-tool-protocol-contract"
     },
     {
+      "id": "api-capability",
+      "packageName": "@context-action/capability",
+      "directory": "packages/capability",
+      "layer": "private-host-support",
+      "visibility": "private",
+      "stability": "private",
+      "summary": {
+        "en": "Private incubation package providing framework-neutral Platform Capability contracts, wire gateway/client runtime, host-owned sessions, state projections, and ActionRegister lifecycle bridging.",
+        "ko": "프레임워크 중립 Platform Capability 계약, 와이어 게이트웨이/클라이언트 런타임, 호스트 소유 세션, 상태 투영 및 ActionRegister 생명주기 연동을 제공하는 비공개 인큐베이션 패키지입니다."
+      },
+      "nonGoals": [
+        "Public npm distribution prior to explicit promotion",
+        "React, DOM, or native SDK runtime coupling",
+        "Mutating application business stores directly from capability providers"
+      ],
+      "exports": [
+        {
+          "subpath": ".",
+          "purpose": "Capability contracts, runtime schemas, wire messages, fault-injectable memory transport, Host Gateway, Client runtime, Session Manager, State Projection, and bindCapabilityAction.",
+          "keySymbols": [
+            "defineCapabilityContract",
+            "createRuntimeSchema",
+            "createCapabilityRegistry",
+            "createCapabilityGateway",
+            "createCapabilityClient",
+            "createCapabilitySessionManager",
+            "createCapabilityStateProjection",
+            "bindCapabilityAction",
+            "createMemoryTransportPair",
+            "createFaultInjectableTransport"
+          ]
+        }
+      ],
+      "workspaceDependencies": [
+        "@context-action/core",
+        "@context-action/store-core"
+      ],
+      "workspacePeerDependencies": [],
+      "readme": "packages/capability/README.md",
+      "authoritativeDocs": [
+        "docs/en/context-layered/decisions/CA-CAPABILITY-001.md",
+        "docs/ko/context-layered/decisions/CA-CAPABILITY-001.md"
+      ],
+      "verificationGate": "pnpm --filter @context-action/capability build && pnpm --filter @context-action/capability type-check && pnpm --filter @context-action/capability test"
+    },
+    {
       "id": "api-core",
       "packageName": "@context-action/core",
       "directory": "packages/core",

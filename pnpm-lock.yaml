@@ -317,6 +317,31 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
+  packages/capability:
+    dependencies:
+      '@context-action/core':
+        specifier: workspace:*
+        version: link:../core
+      '@context-action/store-core':
+        specifier: workspace:*
+        version: link:../store-core
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.6
+        version: 26.6.6
+      rimraf:
+        specifier: ^6.1.4
+        version: 6.1.4
+      tsdown:
+        specifier: 0.23.7
+        version: 0.23.7(typescript@6.0.3)(unrun@0.2.33(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(synckit@0.11.13))
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: 5.1.1
+        version: 5.1.1(@opentelemetry/api@1.9.0)(@types/node@26.6.6)(jsdom@31.0.1)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.6.1)(terser@5.43.1)(yaml@2.9.1))
+
   packages/core:
     devDependencies:
       '@context-action/tool-protocol':
