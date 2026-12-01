@@ -48,6 +48,7 @@ Context-Action 저장소에서 패키지 경계는 폴더 구분만이 아니라
 | `@context-action/live-code-editor` | private integration | live editor 실험 | promotion 전 stable runtime contract |
 | `@context-action/openrouter-browser-storage` | private integration | OpenRouter example browser persistence | core/react용 generic storage abstraction |
 | `@context-action/template-react` | private starter template | Context-Layered 구조, Astryx 디자인 토큰, 상태 계층화를 적용한 React 스타터 템플릿 | import 가능한 npm 라이브러리 export 또는 공용 런타임 프리미티브 |
+| `@context-action/capability` | private incubation package | 프레임워크 중립 Platform Capability 계약, 와이어 게이트웨이/클라이언트 런타임, 호스트 소유 세션, 상태 투영, `ActionRegister` 생명주기 브리지 | React/DOM/네이티브 SDK 런타임 결합, 애플리케이션 도메인 스토어 직접 변경 |
 
 `example/`과 `demos/`는 library가 아니라 integration host다. public package를 조합하고 아키텍처를 보여줄 수
 있지만 재사용 구현은 다른 패키지가 import하기 전에 package로 승격한다.

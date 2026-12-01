@@ -49,6 +49,7 @@ when an existing package cannot own the responsibility without violating depende
 | `@context-action/live-code-editor` | private integration surface | live editor package experiments | stable public runtime contracts until promoted |
 | `@context-action/openrouter-browser-storage` | private integration surface | browser persistence for the OpenRouter example | generic storage abstractions for core/react |
 | `@context-action/template-react` | private starter template | starter React template demonstrating Context-Layered layout, Astryx design tokens, and state tiering | importable npm library exports or shared runtime primitives |
+| `@context-action/capability` | private incubation package | framework-neutral Platform Capability contracts, wire gateway/client runtime, host-owned sessions, state projection, and `ActionRegister` lifecycle bridge | React/DOM/native SDK runtime coupling, direct mutation of application domain stores |
 
 `example/` and `demos/` are integration hosts, not libraries. They may compose public packages and demonstrate
 architecture, but a reusable implementation belongs in a package before it is imported by another package.

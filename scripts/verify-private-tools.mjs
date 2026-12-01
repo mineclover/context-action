@@ -11,6 +11,7 @@ const privateToolDirectories = [
   path.join(repositoryRoot, 'packages/style-testing'),
   path.join(repositoryRoot, 'packages/live-code-editor'),
   path.join(repositoryRoot, 'packages/openrouter-browser-storage'),
+  path.join(repositoryRoot, 'packages/capability'),
 ];
 const rootPackagePath = path.join(repositoryRoot, 'package.json');
 const securityPackagePaths = [

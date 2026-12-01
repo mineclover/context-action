@@ -10,7 +10,7 @@
 
 이 문서는 저장소 내 세 가지 핵심 표면의 **원칙**, **기본 규격(스키마·분류·검증 규칙)**, 그리고 **전체 목록**을 정의합니다.
 
-1. **API 전체 구성**: 19개 워크스페이스 패키지(`packages/*`), 공개 `exports` 서브패스, 워크스페이스 의존성, 안정성 등급
+1. **API 전체 구성**: 20개 워크스페이스 패키지(`packages/*`), 공개 `exports` 서브패스, 워크스페이스 의존성, 안정성 등급
 2. **예제가 설명하는 것**: `example/` 앱 내 13개 의미 그룹(80개 정식 라우트 전체), 독립 데모 2종(`demos/bolt-style-editor`, `examples/vanilla-js`), 6개 패키지 로컬 `examples/`, 9개 내러티브 예제 문서
 3. **관리되는 문서 구조**: 9개 루트 마크다운 문서, 12개 관리 문서 영역(권한 등급·한영 쌍 정책·추적 중인 번역 공백), 파생 LLMS 번들 산출물
 
@@ -39,7 +39,7 @@
 | `ui-runtime` | DOM 루트 소유권, 웹 컴포넌트, FACE, SSR/하이드레이션 (`lit-ui`, `preact-ui`) | `public-preview` |
 | `integration-adapter` | 외부 프로토콜·런타임 어댑터 (`ai-sdk`, `webmcp`, `xstate`) | `public-preview` |
 | `tooling` | 빌드·문서·스타일 검증 도구 (`style-testing`) | `private` |
-| `private-host-support` | 비공개 데모·스타터 지원 (`live-code-editor`, `openrouter-browser-storage`, `template-react`) | `private` |
+| `private-host-support` | 비공개 데모·스타터·인큐베이션 지원 (`live-code-editor`, `openrouter-browser-storage`, `template-react`, `capability`) | `private` |
 
 ### 문서 권한 분류 및 한영 쌍 정책 (`document-surface.v1.json`)
 
@@ -69,9 +69,9 @@
 
 ---
 
-## 3. 표면 1: 레포지토리 API 전체 구성 (19개 패키지)
+## 3. 표면 1: 레포지토리 API 전체 구성 (20개 패키지)
 
-`packages/*/package.json` 기준 전체 19개 워크스페이스 패키지 목록입니다 (`package.json`이 없는 로컬 잔여 디렉터리는 제외).
+`packages/*/package.json` 기준 전체 20개 워크스페이스 패키지 목록입니다 (`package.json`이 없는 로컬 잔여 디렉터리는 제외).
 
 | 패키지 | 계층 | 공개성 / 안정성 | 공개 `exports` | 워크스페이스 의존성 (+Peer) | 권위 참조 문서 |
 | --- | --- | --- | --- | --- | --- |
@@ -94,6 +94,7 @@
 | `@context-action/live-code-editor` (`0.0.0`) | `private-host-support` | `private` / `private` | `.` | 없음 | `packages/live-code-editor/README.md` |
 | `@context-action/openrouter-browser-storage` (`0.0.0`) | `private-host-support` | `private` / `private` | `.` | 없음 | `packages/openrouter-browser-storage/README.md` |
 | `@context-action/template-react` (`1.0.0`) | `private-host-support` | `private` / `private` | `(없음)` | `core`, `react` | `packages/template-react/README.md` |
+| `@context-action/capability` (`0.0.0`) | `private-host-support` | `private` / `private` | `.` | `core`, `store-core` | `packages/capability/README.md`, `CA-CAPABILITY-001.md` |
 
 > [!NOTE]
 > **API 표면 단일 소스(SSOT)**: 저장소 차원의 대량 TypeDoc 마크다운 트리(`docs/en/api/**`) 대신, 14개 공개 런타임 패키지는 각 패키지 `README.md`, `packages/*/docs/*.md`, TypeScript `.d.ts` 선언 및 [`catalog/repository-surface/api-surface.v1.json`](../../../catalog/repository-surface/api-surface.v1.json)에서 공개 API 계약을 직접 관리합니다.
@@ -105,7 +106,7 @@
 - **UI Runtimes (`2`)**: `lit-ui`(Lit 웹 컴포넌트, W3C Context Protocol, FACE, `./react-bridge`, `./ssr`, `./hydrate`), `preact-ui`(소유된 Preact DOM 루트, `mountPreact`/`hydratePreact`, `createDisposalScope`, `./react-bridge`, `./ssr`).
 - **Integration Adapters (`3`)**: `xstate`(`.`의 XState v5/v6 액터 브리지 + `./effect`의 Effect v4 / `@xstate/effect` / Standard Schema v1 / 트랜잭션 스코프), `ai-sdk`(AI SDK v7 턴 범위 `ToolSet` 어댑터), `webmcp`(allowlist 기반 `document.modelContext` 브라우저 어댑터).
 - **Tooling (`1`)**: `style-testing`(비공개 Playwright 스타일 추출 및 Babel 플러그인).
-- **Private Host Support (`3`)**: `live-code-editor`(라이브 에디터 워크스페이스 스냅샷·iframe 미리보기 브리지), `openrouter-browser-storage`(데모용 API 키 브라우저 저장소), `template-react`(Context-Layered + Astryx 스타터 템플릿).
+- **Private Host Support (`4`)**: `live-code-editor`(라이브 에디터 워크스페이스 스냅샷·iframe 미리보기 브리지), `openrouter-browser-storage`(데모용 API 키 브라우저 저장소), `template-react`(Context-Layered + Astryx 스타터 템플릿), `capability`(비공개 Platform Capability 계약 및 호스트 게이트웨이/클라이언트 런타임 인큐베이션).
 
 패키지 전반의 상태 저장소 선택 기준과 구체적인 사용법은 [Store별 선택 기준 및 사용법 가이드](./store-selection-and-usage-guide.md)를 참고하세요.
 

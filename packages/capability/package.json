@@ -1,0 +1,49 @@
+{
+  "name": "@context-action/capability",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Private incubation package for framework-neutral Platform Capability contracts, wire gateway/client runtime, session ownership, and ActionRegister lifecycle bridging",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "type-check": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "vitest run",
+    "check": "pnpm exec biome check src",
+    "lint": "pnpm exec biome lint src",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@context-action/core": "workspace:*",
+    "@context-action/store-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "rimraf": "^6.1.4",
+    "tsdown": "0.23.7",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
+  },
+  "engines": {
+    "node": ">=24.11.0"
+  }
+}

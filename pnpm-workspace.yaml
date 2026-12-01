@@ -18,6 +18,7 @@ packages:
   - packages/live-code-editor
   - packages/openrouter-browser-storage
   - packages/template-react
+  - packages/capability
   - example
   - demos/*
 

@@ -46,6 +46,12 @@ Sections: Architecture & Quality System at a Glance | Start Here by Task | Group
 
 This document is the central entry point for the implementation-playbook style conventions in the Context-Action repository. The docs have grown enough that it helps to group which documents define the rules, which ones demonstrate the pattern, and which ones lock the verification model. Context-Action organizes applications around three core axes, adopts structure progressively by domain size, and splits governance cleanly between CI-enforced invariants and advisory architecture practices: -...
 
+===================[ DOC: en/context-layered/decisions/CA-CAPABILITY-001.md ]===================
+# CA-CAPABILITY-001: Private Incubation of Platform Capability Contracts and Host Runtime
+Sections: Context | Options considered | Decision | Consequences and invariants | Verification evidence | Reversal or migration conditions
+
+Status: accepted (private incubation) Owner: Framework Architecture & Platform Integration Related issue/spec: CA-CAPABILITY-001 (Platform Capability Integration Plan) Context-Action separates application intent and reactive state from UI frameworks. Extending it to consume device, browser, native host, or AI capabilities requires explicit contracts separating Application Actions from Platform Capabilities, a serialized wire boundary between client and host environments, host-owned session su...
+
 ===================[ DOC: en/context-layered/decisions/CA-ELEMENT-INTEROP-001.md ]===================
 # CA-ELEMENT-INTEROP-001: Core subpaths and host-neutral Element bindings
 Sections: Context | Options considered | Decision | Consequences and invariants | Verification evidence | Reversal or migration conditions
@@ -138,9 +144,9 @@ An explicit state machine is a pattern that fixes an async workflow as state + e
 
 ===================[ DOC: en/context-layered/repository-surface-catalog.md ]===================
 # Repository Surface Catalog (API, Examples, and Managed Documents)
-Sections: Five Organizing Principles | Base Specification | Surface 1: Full Repository API Architecture (19 Packages) | Surface 2: What Examples Explain | Surface 3: Managed Documentation Architecture | Verification Commands
+Sections: Five Organizing Principles | Base Specification | Surface 1: Full Repository API Architecture (20 Packages) | Surface 2: What Examples Explain | Surface 3: Managed Documentation Architecture | Verification Commands
 
-Status: Active Spec / Decision ID: CA-SURFACE-CATALOG-001 Owner: Framework Architecture & Documentation Governance Canonical JSON Catalogs: - catalog/repository-surface/api-surface.v1.json - catalog/repository-surface/example-surface.v1.json - catalog/repository-surface/document-surface.v1.json This specification defines the principles, schema standards, and complete inventory for three repository surfaces: 1. Full Repository API Architecture: all 19 workspace packages (packages/), their publ...
+Status: Active Spec / Decision ID: CA-SURFACE-CATALOG-001 Owner: Framework Architecture & Documentation Governance Canonical JSON Catalogs: - catalog/repository-surface/api-surface.v1.json - catalog/repository-surface/example-surface.v1.json - catalog/repository-surface/document-surface.v1.json This specification defines the principles, schema standards, and complete inventory for three repository surfaces: 1. Full Repository API Architecture: all 20 workspace packages (packages/), their publ...
 
 ===================[ DOC: en/context-layered/screen-reader-accessibility-lifecycle.md ]===================
 # Screen-Reader-Lens Feature Design & Authoring Approach

@@ -10,7 +10,7 @@
 
 This specification defines the principles, schema standards, and complete inventory for three repository surfaces:
 
-1. **Full Repository API Architecture**: all 19 workspace packages (`packages/*`), their public `exports`, workspace dependencies, and stability tiers.
+1. **Full Repository API Architecture**: all 20 workspace packages (`packages/*`), their public `exports`, workspace dependencies, and stability tiers.
 2. **What Examples Explain**: all 80 canonical routes across 13 semantic groups in `example/`, standalone demos (`demos/bolt-style-editor`, `examples/vanilla-js`), 6 package-local example suites, and 9 narrative example walkthroughs.
 3. **Managed Documentation Architecture**: all 9 root markdown documents, 12 managed documentation areas with explicit authority and EN/KO pairing policies, and derived LLMS bundle artifacts.
 
@@ -39,7 +39,7 @@ It complements [Package Boundary and Codebase Management](/en/context-layered/pa
 | `ui-runtime` | Owned DOM roots, Web Components, FACE, SSR/hydration (`lit-ui`, `preact-ui`) | `public-preview` |
 | `integration-adapter` | External protocol & runtime bridges (`ai-sdk`, `webmcp`, `xstate`) | `public-preview` |
 | `tooling` | Build/doc/style verification tooling (`style-testing`) | `private` |
-| `private-host-support` | Private demo/template support (`live-code-editor`, `openrouter-browser-storage`, `template-react`) | `private` |
+| `private-host-support` | Private demo/template/incubation support (`live-code-editor`, `openrouter-browser-storage`, `template-react`, `capability`) | `private` |
 
 ### Document Authority Classes & Pairing Policies (`document-surface.v1.json`)
 
@@ -69,9 +69,9 @@ It complements [Package Boundary and Codebase Management](/en/context-layered/pa
 
 ---
 
-## 3. Surface 1: Full Repository API Architecture (19 Packages)
+## 3. Surface 1: Full Repository API Architecture (20 Packages)
 
-All 19 workspace packages declared under `packages/*/package.json` (excluding untracked local build residue without `package.json`):
+All 20 workspace packages declared under `packages/*/package.json` (excluding untracked local build residue without `package.json`):
 
 | Package | Layer | Visibility / Stability | Public `exports` | Workspace Deps (+Peers) | Authoritative Reference |
 | --- | --- | --- | --- | --- | --- |
@@ -94,6 +94,7 @@ All 19 workspace packages declared under `packages/*/package.json` (excluding un
 | `@context-action/live-code-editor` (`0.0.0`) | `private-host-support` | `private` / `private` | `.` | none | `packages/live-code-editor/README.md` |
 | `@context-action/openrouter-browser-storage` (`0.0.0`) | `private-host-support` | `private` / `private` | `.` | none | `packages/openrouter-browser-storage/README.md` |
 | `@context-action/template-react` (`1.0.0`) | `private-host-support` | `private` / `private` | `(no exports)` | `core`, `react` | `packages/template-react/README.md` |
+| `@context-action/capability` (`0.0.0`) | `private-host-support` | `private` / `private` | `.` | `core`, `store-core` | `packages/capability/README.md`, `CA-CAPABILITY-001.md` |
 
 > [!NOTE]
 > **API Surface Source of Truth**: Rather than maintaining a repository-wide TypeDoc HTML/Markdown generation tree (`docs/en/api/**`), all 14 public runtime packages document their public contracts directly in `packages/*/README.md`, `packages/*/docs/*.md`, TypeScript `.d.ts` declarations, and [`catalog/repository-surface/api-surface.v1.json`](../../../catalog/repository-surface/api-surface.v1.json).
@@ -105,7 +106,7 @@ All 19 workspace packages declared under `packages/*/package.json` (excluding un
 - **UI Runtimes (`2`)**: `lit-ui` (Lit Web Components, W3C Context Protocol, FACE, `./react-bridge`, `./ssr`, `./hydrate`), `preact-ui` (owned Preact DOM roots, `mountPreact`/`hydratePreact`, `createDisposalScope`, `./react-bridge`, `./ssr`).
 - **Integration Adapters (`3`)**: `xstate` (XState v5/v6 actor bridges in `.` and Effect v4 / `@xstate/effect` / Standard Schema v1 / transaction scopes in `./effect`), `ai-sdk` (AI SDK v7 turn-scoped `ToolSet` bridge), `webmcp` (allowlisted `document.modelContext` browser adapter).
 - **Tooling (`1`)**: `style-testing` (private Playwright style extraction & Babel instrumentation).
-- **Private Host Support (`3`)**: `live-code-editor` (workspace snapshot & iframe preview bridge), `openrouter-browser-storage` (demo API key local storage), `template-react` (Context-Layered + Astryx starter template).
+- **Private Host Support (`4`)**: `live-code-editor` (workspace snapshot & iframe preview bridge), `openrouter-browser-storage` (demo API key local storage), `template-react` (Context-Layered + Astryx starter template), `capability` (private Platform Capability contract & host gateway/client runtime incubation).
 
 For deciding which state/store API to use across these packages, see the [Store Selection and Usage Guide](./store-selection-and-usage-guide.md).
 
