@@ -39,6 +39,7 @@ you know which artifact you own.
 | a durable architectural boundary or compatibility exception | [Architecture Decision Records](/en/context-layered/decisions/) | the linked package/guide and focused proof |
 | a feature, bug, or workflow contract | [Specification, Issue, and Documentation Management](/en/context-layered/change-management-convention) | its change-class gate |
 | UX behavior, implicit agreement, or design-accessibility trade-off | [Interaction Intent Contract (IIC)](/en/context-layered/interaction-intent-contract) | intent, discoverability, and follow-up UI evidence |
+| screen-reader-lens feature design, focus recovery, or optional profile (`pilot-default` / `accessibility-first`) **(Optional approach)** | [Screen-Reader-Lens Feature Design](/en/context-layered/screen-reader-accessibility-lifecycle) | optional: single live region, `RefContext` focus return, `a11y-surface-spec` |
 | `ttsc-ex` · `oa-sdk` contract locks, intent separation, or layout hierarchy sync | [Unified Triad Self-Serve Sync Guide](/en/context-layered/triad-evidence-sync-guide) | `pnpm docs:management && pnpm llms:check && pnpm convention:check` |
 | a canonical example/usecase | [Implementation Convention](/en/context-layered/implementation-convention) | `pnpm convention:check` and example checks |
 | standardized test tiers (`T1`–`T4`) and user scenarios (`S1`–`S6`) | [Testing Convention & Scenarios](/en/context-layered/testing-convention) | `pnpm convention:check` and boundary test suites |
@@ -101,6 +102,8 @@ For local pre-PR receipt verification ([Local-First Verification Policy](../../L
   - the high-level architectural picture
 - [Integration Profiles](/en/context-layered/integration-profiles)
   - versioned external-domain lifecycle, ownership, compatibility, and evidence catalogs
+- [Screen-Reader-Lens Feature Design & Authoring Approach (Optional)](/en/context-layered/screen-reader-accessibility-lifecycle)
+  - optional 5-step 1D linear AX feature-design methodology, `RefContext` focus recovery, single `aria-live` budget, and `pilot-default` vs `accessibility-first` profile lenses
 - [Migration Guide](/en/context-layered/migration-guide)
   - how to move older structures into this model
 
@@ -145,7 +148,7 @@ Not every rule in this index has the same enforcement mechanism:
 | Scope | Conventions Covered | How It Is Checked |
 | --- | --- | --- |
 | **CI-Enforced in this repo** | `package-boundary-convention`, `repository-surface-catalog` (`CA-SURFACE-CATALOG-001`), `documentation-development-conventions`, `implementation-convention` (all 7 structural & AST rules + fail-closed `layered-surface-classification.json` / `rule-exceptions.json` across `example/src` and `packages/template-react/src`), `change-management-convention`, `LOCAL_FIRST_VERIFICATION_POLICY` | Automated scripts & PR CI: `pnpm package-boundary:check`, `pnpm verify:surface-catalog`, `pnpm convention:check` (`--root <dir>` for external consumers), `pnpm docs:check`, `pnpm verify:doc-snippets`, `pnpm change:traceability`, `pnpm verify:quick` / `pnpm verify:receipt` |
-| **Advisory / Cross-Repo** | 4-role hooks (`Guard`/`Command`/`Result`/`Observer`), `BusinessActionIntent` vs. `LayoutActionIntent` split, domain events, `interaction-intent-contract` (IIC checklists), 2-Second State Rule (`CA-SPEC-EVIDENCE-001`), `triad-evidence-sync-guide` (`ttsc-ex` · `oa-sdk`), `usecase-panel-layout` | Design/PR review guidance, `packages/template-react` starter reference, and optional sibling-workspace tooling; local `context-action` CI checks repo-local docs/convention parity only |
+| **Advisory / Cross-Repo** | 4-role hooks (`Guard`/`Command`/`Result`/`Observer`), `BusinessActionIntent` vs. `LayoutActionIntent` split, domain events, `interaction-intent-contract` (IIC checklists), 2-Second State Rule (`CA-SPEC-EVIDENCE-001`), `triad-evidence-sync-guide` (`ttsc-ex` · `oa-sdk`), `usecase-panel-layout`, optional `screen-reader-accessibility-lifecycle` lens | Design/PR review guidance, `packages/template-react` starter reference, and optional sibling-workspace tooling; local `context-action` CI checks repo-local docs/convention parity only |
 
 ## Reading Paths by Goal
 

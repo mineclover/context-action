@@ -1,0 +1,155 @@
+@keyframes tpDiffFlashAdded {
+  0% {
+    background-color: rgba(16, 185, 129, 0.36);
+  }
+  100% {
+    background-color: rgba(16, 185, 129, 0.14);
+  }
+}
+
+@keyframes tpDiffFlashChanged {
+  0% {
+    background-color: rgba(245, 158, 11, 0.36);
+  }
+  100% {
+    background-color: rgba(245, 158, 11, 0.14);
+  }
+}
+
+@keyframes tpApprovalPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), 0 6px 16px rgba(2, 6, 23, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.55), 0 8px 20px rgba(245, 158, 11, 0.14);
+  }
+}
+
+@keyframes tpDecisionEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tp-line-added {
+  background-color: rgba(16, 185, 129, 0.14);
+  border-left: 3px solid #10b981;
+  animation: tpDiffFlashAdded 650ms ease-out;
+}
+
+.tp-line-changed {
+  background-color: rgba(245, 158, 11, 0.14);
+  border-left: 3px solid #f59e0b;
+  animation: tpDiffFlashChanged 650ms ease-out;
+}
+
+.tp-line-normal {
+  border-left: 3px solid transparent;
+}
+
+.tp-diff-added {
+  background-color: rgba(16, 185, 129, 0.14);
+  border-left: 4px solid #34d399;
+  color: #ecfdf5;
+}
+
+.tp-diff-removed {
+  background-color: rgba(244, 63, 94, 0.15);
+  border-left: 4px solid #fb7185;
+  color: #fecdd3;
+}
+
+.tp-diff-context {
+  border-left: 4px solid transparent;
+  color: #94a3b8;
+}
+
+.tp-approval-dock {
+  animation: tpApprovalPulse 1.8s ease-in-out infinite;
+}
+
+.tp-decision-banner {
+  animation: tpDecisionEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tp-code-editor-wrap {
+  display: flex;
+  height: 500px;
+  background-color: #0b101d;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    'Liberation Mono', 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 23px;
+}
+
+.tp-code-gutter {
+  width: 44px;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 8px 10px 8px 0;
+  text-align: right;
+  color: #64748b;
+  background-color: #080d18;
+  border-right: 1px solid rgba(51, 65, 85, 0.55);
+  user-select: none;
+}
+
+.tp-code-textarea {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #f1f5f9;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 23px;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+
+.tp-code-textarea:focus {
+  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35);
+}
+
+.tp-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.55) transparent;
+}
+
+.tp-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.tp-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tp-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.45);
+  border-radius: 9999px;
+}
+
+.tp-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(148, 163, 184, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-line-added,
+  .tp-line-changed,
+  .tp-approval-dock,
+  .tp-decision-banner {
+    animation: none;
+  }
+}

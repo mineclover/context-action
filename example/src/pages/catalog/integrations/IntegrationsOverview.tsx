@@ -74,6 +74,73 @@ export default function IntegrationsOverview() {
           </Link>
         </div>
 
+        <div className="category-card bg-white border border-sky-200 p-6 rounded-lg shadow-sm md:col-span-2">
+          <div className="inline-flex rounded-md border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-sky-800">
+            Resilient Streaming + Optimistic UI
+          </div>
+          <h3 className="text-xl font-semibold text-slate-900 mb-3 mt-3">
+            ⚡ Chunk-Stream × Context-Action AI Chat
+          </h3>
+          <p className="text-sm text-slate-700 mb-4">
+            낙관적 UI 턴(롤백/재시도), <code>useActionGuard</code> 중복 전송
+            차단, <code>Intl.Segmenter</code> 그래핌 타이핑 애니메이션,{' '}
+            <code>Last-Event-ID</code> 재개 및{' '}
+            <code>@context-action/tool-protocol</code> 승인 카드를 결합한
+            스트리밍 챗봇 데모입니다.
+          </p>
+          <Link
+            to="/integrations/chunk-stream-chat"
+            className="inline-flex items-center rounded-md bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800"
+          >
+            Chunk-Stream AI Chat 열기 →
+          </Link>
+        </div>
+
+        <div className="category-card bg-white border border-amber-200 p-6 rounded-lg shadow-sm md:col-span-2">
+          <div className="inline-flex rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-amber-800">
+            200-Call Tool Policy + Live Diff
+          </div>
+          <h3 className="text-xl font-semibold text-slate-900 mb-3 mt-3">
+            🛡️ Policy-Governed Live Code Editor (200 Tool Calls)
+          </h3>
+          <p className="text-sm text-slate-700 mb-4">
+            <code>ActionRegister</code>, <code>createActionSchema</code>,{' '}
+            <code>createToolApprovalQueue</code>,{' '}
+            <code>ToolObservationSink</code>와{' '}
+            <code>@context-action/live-code-editor</code> 미리보기를 결합해
+            200개 도구 호출의 실시간 코드 편집·승인·차단을 재현하는 통합
+            데모입니다.
+          </p>
+          <Link
+            to="/integrations/tool-policy-code-editor"
+            className="inline-flex items-center rounded-md bg-amber-700 px-4 py-2 text-sm font-medium text-white hover:bg-amber-800"
+          >
+            Tool Policy Code Editor 열기 →
+          </Link>
+        </div>
+
+        <div className="category-card bg-white border border-emerald-200 p-6 rounded-lg shadow-sm md:col-span-2">
+          <div className="inline-flex rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-800">
+            OpenAI OAuth (SIWC / Proxy) + Embedded WebMCP
+          </div>
+          <h3 className="text-xl font-semibold text-slate-900 mb-3 mt-3">
+            🔐 OpenAI OAuth × Embedded WebMCP Live HTML Studio
+          </h3>
+          <p className="text-sm text-slate-700 mb-4">
+            <code>EvanZhouDev/openai-oauth</code> 로컬 프록시와{' '}
+            <code>Sign in with ChatGPT (OAuth 2.0 PKCE S256)</code> 인증을 통해
+            브라우저 안에서 실시간 HTML을 작성하고,{' '}
+            <code>@context-action/webmcp</code> 내장 도구 및 샌드박스 iframe
+            브릿지로 DOM을 즉시 제어하는 통합 스튜디오입니다.
+          </p>
+          <Link
+            to="/integrations/openai-oauth-html-studio"
+            className="inline-flex items-center rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+          >
+            OpenAI OAuth HTML Studio 열기 →
+          </Link>
+        </div>
+
         <div className="category-card bg-indigo-50 border border-indigo-200 p-6 rounded-lg shadow-sm md:col-span-2">
           <h3 className="text-xl font-semibold mb-4">
             🧩 MCP / Function Calling Catalog

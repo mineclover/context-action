@@ -74,7 +74,7 @@ context-action/
 │   ├── preact/, preact-ui/   # Preact Signals adapters & UI runtime
 │   ├── tool-protocol/, tool-durable-operations/, ai-sdk/, webmcp/
 │   └── style-testing/, template-react/, ...
-├── example/                  # Example application (78 canonical routes)
+├── example/                  # Example application (81 canonical routes)
 ├── demos/                    # Standalone demos (e.g. bolt-style-editor)
 ├── skills/                   # Implementation Playbook agent skills
 ├── releases/                 # Protected release plans & cohorts

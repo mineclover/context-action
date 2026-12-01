@@ -6,8 +6,8 @@
       "id": "ex-app-hub",
       "category": "hub-and-catalog",
       "summary": {
-        "en": "Entry pages, category catalogs, and conceptual overviews indexing the 78 canonical routes inside example/.",
-        "ko": "example/ 내부 78개 정식 라우트를 안내하는 진입 페이지, 카테고리 카탈로그 및 개념 개요 화면입니다."
+        "en": "Entry pages, category catalogs, and conceptual overviews indexing the 81 canonical routes inside example/.",
+        "ko": "example/ 내부 81개 정식 라우트를 안내하는 진입 페이지, 카테고리 카탈로그 및 개념 개요 화면입니다."
       },
       "primaryApis": [
         "createActionContext",
@@ -759,6 +759,27 @@
           "explains": {
             "en": "AI SDK v7 tool scope creation via createAISDKToolScope with approval queue gating and redacted observability sink output.",
             "ko": "createAISDKToolScope 기반 AI SDK v7 도구 스코프, 승인 큐 게이트, 마스킹된 관측 싱크를 보여주는 통합 예제입니다."
+          }
+        },
+        {
+          "path": "/integrations/chunk-stream-chat",
+          "explains": {
+            "en": "Resilient AI chat workbench integrating chunk-stream chat-text@v1 streaming, optimistic rollback/retry, grapheme Typewriter animation, Last-Event-ID resume, and tool-protocol approval cards.",
+            "ko": "chunk-stream(chat-text@v1) 스트리밍, 낙관적 롤백/재시도, 그래핌 Typewriter 애니메이션, Last-Event-ID 재개 및 tool-protocol 승인 카드를 결합한 AI 채팅 통합 데모입니다."
+          }
+        },
+        {
+          "path": "/integrations/tool-policy-code-editor",
+          "explains": {
+            "en": "Real-time code editor replaying 200 model tool calls through ActionRegister and tool-protocol policy gates, createToolApprovalQueue checkpoints, redacted observation logs, live line diffs, and sandboxed iframe preview.",
+            "ko": "ActionRegister와 tool-protocol 정책 게이트, createToolApprovalQueue 승인 체크포인트, 마스킹 관측 로그, 실시간 라인 diff 및 샌드박스 iframe 프리뷰를 통해 200개 tool call의 실시간 코드 편집을 재현하는 데모입니다."
+          }
+        },
+        {
+          "path": "/integrations/openai-oauth-html-studio",
+          "explains": {
+            "en": "Real-time HTML studio supporting Sign in with ChatGPT (OIDC + OAuth 2.0 PKCE S256), EvanZhouDev/openai-oauth local proxy, and embedded @context-action/webmcp host/iframe tools.",
+            "ko": "Sign in with ChatGPT(OIDC + PKCE S256), openai-oauth 로컬 프록시 및 내장형 @context-action/webmcp 호스트/iframe 브릿지를 통해 브라우저에서 HTML을 실시간 작성하는 통합 스튜디오입니다."
           }
         },
         {

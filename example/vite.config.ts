@@ -16,6 +16,23 @@ export default defineConfig({
   base: process.env.NODE_ENV === 'production' ? '/context-action/example/' : '/',
   server: {
     port: 4000,
+    proxy: {
+      '/chunk-stream-api': {
+        target: 'http://127.0.0.1:4180',
+        changeOrigin: true,
+        rewrite: (reqPath) => reqPath.replace(/^\/chunk-stream-api/, ''),
+      },
+      '/openai-oauth-api': {
+        target: 'http://127.0.0.1:10531',
+        changeOrigin: true,
+        rewrite: (reqPath) => reqPath.replace(/^\/openai-oauth-api/, ''),
+      },
+      '/central-auth-siwc': {
+        target: 'http://127.0.0.1:4003',
+        changeOrigin: true,
+        rewrite: (reqPath) => reqPath.replace(/^\/central-auth-siwc/, ''),
+      },
+    },
     hmr: {
       overlay: true,
     },
