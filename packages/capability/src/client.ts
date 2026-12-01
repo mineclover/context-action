@@ -23,6 +23,7 @@ import type {
 } from './messages.js';
 import type { CapabilityRegistry } from './registry.js';
 import {
+  type CapabilityAbortSignal,
   cancelTimer,
   scheduleTimer,
   subscribeAbortSignal,
@@ -87,6 +88,14 @@ interface PendingRequestEntry {
   readonly cleanup: () => void;
 }
 
+interface SingleFlightEntry {
+  readonly requestId: string;
+  readonly capabilityId: string;
+  readonly promise: Promise<CapabilityInvokeResult<any>>;
+  activeCallers: number;
+  readonly cancelUnderlying: () => void;
+}
+
 /**
  * Client-side Capability Consumer communicating with Host Gateway over CapabilityTransport.
  */
@@ -121,7 +130,7 @@ export function createCapabilityClient(
   >();
   const pendingRequests = new Map<string, PendingRequestEntry>();
   const settledRequests = new Set<string>();
-  const singleFlightPromises = new Map<string, Promise<CapabilityInvokeResult<any>>>();
+  const singleFlightEntries = new Map<string, SingleFlightEntry>();
   const latestWinsInFlight = new Map<
     string,
     { readonly requestId: string; readonly cancelSuperseded: () => void }
@@ -152,6 +161,50 @@ export function createCapabilityClient(
     options.onTrace?.({
       ...entry,
       timestamp: now(),
+    });
+  };
+
+  const attachCallerToSingleFlight = <R>(
+    entry: SingleFlightEntry,
+    signal: CapabilityAbortSignal | undefined,
+    actionId: string | undefined,
+  ): Promise<CapabilityInvokeResult<R>> => {
+    if (!signal) {
+      return entry.promise as Promise<CapabilityInvokeResult<R>>;
+    }
+    return new Promise<CapabilityInvokeResult<R>>((resolve, reject) => {
+      let callerSettled = false;
+      const unsubCallerAbort = subscribeAbortSignal(signal, () => {
+        if (callerSettled) return;
+        callerSettled = true;
+        unsubCallerAbort();
+        entry.activeCallers = Math.max(0, entry.activeCallers - 1);
+        if (entry.activeCallers === 0) {
+          entry.cancelUnderlying();
+        }
+        reject(
+          createCapabilityError('cancelled', `Capability "${entry.capabilityId}" was cancelled.`, {
+            capabilityId: entry.capabilityId,
+            requestId: entry.requestId,
+            actionId,
+          }),
+        );
+      });
+
+      void entry.promise.then(
+        (res) => {
+          if (callerSettled) return;
+          callerSettled = true;
+          unsubCallerAbort();
+          resolve(res as CapabilityInvokeResult<R>);
+        },
+        (err) => {
+          if (callerSettled) return;
+          callerSettled = true;
+          unsubCallerAbort();
+          reject(err);
+        },
+      );
     });
   };
 
@@ -534,15 +587,15 @@ export function createCapabilityClient(
       const canSingleFlight =
         dedupeIdempotentInFlight
         && idempotent
-        && contract.execution.concurrency !== 'latest-wins'
-        && !invokeOptions.signal;
+        && contract.execution.concurrency !== 'latest-wins';
       const singleFlightKey = canSingleFlight
         ? `${capabilityId}::${contract.version}::${invokeOptions.sessionId ?? ''}::${JSON.stringify(parsedInput.value)}`
         : null;
 
       if (singleFlightKey) {
-        const existingPromise = singleFlightPromises.get(singleFlightKey);
-        if (existingPromise) {
+        const existingEntry = singleFlightEntries.get(singleFlightKey);
+        if (existingEntry) {
+          existingEntry.activeCallers += 1;
           singleFlightHits += 1;
           trace({
             stage: 'request_coalesced',
@@ -552,7 +605,11 @@ export function createCapabilityClient(
             connectionId: activeConnId,
             detail: 'Reused in-flight idempotent capability promise (single-flight)',
           });
-          return existingPromise as Promise<CapabilityInvokeResult<Result>>;
+          return attachCallerToSingleFlight<Result>(
+            existingEntry,
+            invokeOptions.signal,
+            invokeOptions.actionId,
+          );
         }
       }
 
@@ -565,6 +622,7 @@ export function createCapabilityClient(
       }
 
       const requestId = nextId('req');
+      let cancelUnderlying = (): void => {};
 
       const invokePromise = new Promise<CapabilityInvokeResult<Result>>((resolve, reject) => {
         let timerHandle: unknown;
@@ -577,8 +635,8 @@ export function createCapabilityClient(
           if (latestWinsInFlight.get(capabilityId)?.requestId === requestId) {
             latestWinsInFlight.delete(capabilityId);
           }
-          if (singleFlightKey) {
-            singleFlightPromises.delete(singleFlightKey);
+          if (singleFlightKey && singleFlightEntries.get(singleFlightKey)?.requestId === requestId) {
+            singleFlightEntries.delete(singleFlightKey);
           }
         };
 
@@ -676,7 +734,7 @@ export function createCapabilityClient(
           }, timeoutMs);
         }
 
-        unsubAbort = subscribeAbortSignal(invokeOptions.signal, () => {
+        cancelUnderlying = (): void => {
           trace({
             stage: 'cancel_sent',
             capabilityId,
@@ -704,7 +762,11 @@ export function createCapabilityClient(
               actionId: invokeOptions.actionId,
             }),
           );
-        });
+        };
+
+        if (!singleFlightKey) {
+          unsubAbort = subscribeAbortSignal(invokeOptions.signal, cancelUnderlying);
+        }
 
         trace({
           stage: 'request_sent',
@@ -748,7 +810,20 @@ export function createCapabilityClient(
       });
 
       if (singleFlightKey) {
-        singleFlightPromises.set(singleFlightKey, invokePromise);
+        void invokePromise.catch(() => {});
+        const entry: SingleFlightEntry = {
+          requestId,
+          capabilityId,
+          promise: invokePromise,
+          activeCallers: 1,
+          cancelUnderlying,
+        };
+        singleFlightEntries.set(singleFlightKey, entry);
+        return attachCallerToSingleFlight<Result>(
+          entry,
+          invokeOptions.signal,
+          invokeOptions.actionId,
+        );
       }
 
       return invokePromise;

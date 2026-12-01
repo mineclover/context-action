@@ -1,6 +1,8 @@
+import { ActionRegister } from '@context-action/core';
 import { describe, expect, it, vi } from 'vitest';
 import {
   type CapabilityTraceEntry,
+  bindCapabilityAction,
   createBatchingTransport,
   createCapabilityClient,
   createCapabilityGateway,
@@ -9,6 +11,7 @@ import {
   createRuntimeSchema,
   defineCapabilityContract,
 } from '../src/index.js';
+import { createCapabilityAbortController } from '../src/runtime-env.js';
 
 const idempotentQueryContract = defineCapabilityContract<{ key: string }, { value: string }>({
   id: 'device.query',
@@ -306,6 +309,101 @@ describe('Capability transport & client optimizations (single-flight, latest-win
     expect(received).toHaveLength(100);
     expect(received[99]).toEqual({ seq: 200, value: 200 });
 
+    await gateway.stop();
+  });
+
+  it('supports single-flight deduplication with per-caller AbortSignal and ActionRegister bridge', async () => {
+    const { clientTransport, hostTransport } = createMemoryTransportPair({ latencyMs: 25 });
+    const executeSpy = vi.fn(async (input: { key: string }) => ({ value: `val:${input.key}` }));
+
+    const gateway = createCapabilityGateway({
+      transport: hostTransport,
+      registry: createCapabilityRegistry(),
+      providers: [{ contract: idempotentQueryContract, execute: executeSpy }],
+    });
+    await gateway.start();
+
+    const client = createCapabilityClient({
+      transport: clientTransport,
+      registry: createCapabilityRegistry([idempotentQueryContract]),
+    });
+    await client.connect();
+
+    // 1) Partial abort: aborting caller 1 leaves callers 2 & 3 resolving from the single wire request
+    const ac1 = createCapabilityAbortController();
+    const ac2 = createCapabilityAbortController();
+    const ac3 = createCapabilityAbortController();
+
+    const p1 = client
+      .invoke('device.query', { key: 'sig' }, { signal: ac1.signal })
+      .catch((err: unknown) => err);
+    const p2 = client.invoke('device.query', { key: 'sig' }, { signal: ac2.signal });
+    const p3 = client.invoke('device.query', { key: 'sig' }, { signal: ac3.signal });
+
+    ac1.abort('caller-1-abort');
+
+    const [r1, r2, r3] = await Promise.all([p1, p2, p3]);
+    expect(executeSpy).toHaveBeenCalledTimes(1);
+    expect(r1).toMatchObject({ code: 'cancelled' });
+    expect(r2.result).toEqual({ value: 'val:sig' });
+    expect(r3.result).toEqual({ value: 'val:sig' });
+    expect(client.getMetrics().wireRequestsSent).toBe(1);
+    expect(client.getMetrics().singleFlightHits).toBe(2);
+
+    // 2) Full abort: if all callers abort, underlying request cancels and next call sends fresh wire request
+    const acA = createCapabilityAbortController();
+    const acB = createCapabilityAbortController();
+    const pA = client
+      .invoke('device.query', { key: 'all-abort' }, { signal: acA.signal })
+      .catch((err: unknown) => err);
+    const pB = client
+      .invoke('device.query', { key: 'all-abort' }, { signal: acB.signal })
+      .catch((err: unknown) => err);
+
+    acA.abort();
+    acB.abort();
+
+    const [rA, rB] = await Promise.all([pA, pB]);
+    expect(rA).toMatchObject({ code: 'cancelled' });
+    expect(rB).toMatchObject({ code: 'cancelled' });
+
+    const rFresh = await client.invoke('device.query', { key: 'all-abort' });
+    expect(rFresh.result).toEqual({ value: 'val:all-abort' });
+    expect(client.getMetrics().wireRequestsSent).toBe(3);
+
+    // 3) ActionRegister + bindCapabilityAction (passes controller.signal automatically)
+    client.resetMetrics();
+    executeSpy.mockClear();
+
+    const register = new ActionRegister<
+      { 'device.read': { key: string } },
+      { 'device.read': { value: string } }
+    >({
+      name: 'SingleFlightActionTest',
+    });
+    const unregister = bindCapabilityAction({
+      register,
+      action: 'device.read',
+      client,
+      capabilityId: 'device.query',
+      mapInput: (payload) => payload,
+    });
+
+    const actionResults = await Promise.all(
+      Array.from({ length: 4 }, () =>
+        register.dispatchWithResult('device.read', { key: 'via-action' }),
+      ),
+    );
+
+    expect(executeSpy).toHaveBeenCalledTimes(1);
+    expect(client.getMetrics().requestsInitiated).toBe(4);
+    expect(client.getMetrics().wireRequestsSent).toBe(1);
+    expect(client.getMetrics().singleFlightHits).toBe(3);
+    for (const res of actionResults) {
+      expect(res.success).toBe(true);
+    }
+
+    unregister();
     await gateway.stop();
   });
 });
