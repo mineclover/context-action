@@ -269,4 +269,38 @@ describe('Authorization boundaries, Host Session survival, and Stream deduplicat
 
     await gateway.stop();
   });
+
+  it('resolves subscription unsubscribe cleanly when transport disconnects concurrently', async () => {
+    const { clientTransport, hostTransport } = createMemoryTransportPair();
+    const cleanupSpy = vi.fn();
+
+    const gateway = createCapabilityGateway({
+      transport: hostTransport,
+      registry: createCapabilityRegistry(),
+      providers: [
+        {
+          contract: appStateContract,
+          async execute() {
+            return { state: 'active' };
+          },
+          subscribe() {
+            return cleanupSpy;
+          },
+        },
+      ],
+    });
+    await gateway.start();
+
+    const client = createCapabilityClient({
+      transport: clientTransport,
+      registry: createCapabilityRegistry([appStateContract]),
+    });
+    await client.connect();
+
+    const sub = await client.subscribe('app.stateChanged', {}, () => {});
+    await gateway.stop();
+
+    await expect(sub.unsubscribe()).resolves.toBeUndefined();
+    expect(cleanupSpy).toHaveBeenCalledTimes(1);
+  });
 });

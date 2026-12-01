@@ -657,13 +657,17 @@ export function createCapabilityClient(
         async unsubscribe() {
           subscriptionCallbacks.delete(subscriptionId);
           if (connectionId && options.transport.getState() === 'connected') {
-            await options.transport.send({
-              type: 'unsubscribe',
-              connectionId,
-              subscriptionId,
-              capabilityId,
-              timestamp: now(),
-            });
+            try {
+              await options.transport.send({
+                type: 'unsubscribe',
+                connectionId,
+                subscriptionId,
+                capabilityId,
+                timestamp: now(),
+              });
+            } catch {
+              // Transport disconnected during teardown; host cleans up subscriptions on disconnect.
+            }
           }
         },
       };
