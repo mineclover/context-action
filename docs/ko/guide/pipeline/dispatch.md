@@ -460,6 +460,50 @@ function InefficientComponent() {
 }
 ```
 
+### 오프라인 학습 앱 적용 사례
+
+PWA와 Android 호스트는 공개 `@context-action/core@2.0.0` API로 저장공간 조회와 평가 액션을 처리했다. 런타임마다 타입이 지정된 `ActionRegister`를 하나 만들고 핸들러를 한 번 등록한다. 호출자가 결과를 받아야 하면 `registerResult`와 `dispatchWithResult`를 사용한다. 반환값이 필요 없는 생명주기 통지에는 `registerCommand`와 `dispatch`를 사용한다. [제품 연동 가이드](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/docs/CROSS_PLATFORM_RUNTIME.md#L35-L39)
+
+**진행 중인 동일 조회를 공유한다.** 아래 예제는 단일 호스트 범위에서 저장공간을 조회한다. 같은 조회가 진행 중이면 호출자들은 같은 Promise를 받는다. 성공하거나 실패하면 `finally`에서 Promise를 비워 다음 호출이 새로 조회하도록 한다. WebView에서 키별로 조회를 공유할 때는 같은 호스트 세션으로 범위를 한정하고 결과에 영향을 주는 인자를 모두 키에 넣는다. 각 호출자에게는 원래 요청 ID로 응답한다. [저장공간 조회 코드](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/packages/platform-runtime/src/index.ts#L25-L57) · [WebView 브리지](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/apps/mobile/src/observationBridge.ts#L224-L254)
+
+<!-- @context-action-compile -->
+```typescript
+import { ActionRegister } from '@context-action/core';
+
+type StorageSnapshot = { availableBytes: number };
+
+export function createStorageReader(readHost: () => Promise<StorageSnapshot>) {
+  const actions = new ActionRegister<
+    { inspectStorage: undefined },
+    { inspectStorage: StorageSnapshot }
+  >();
+  actions.registerResult('inspectStorage', readHost);
+
+  async function inspect(): Promise<StorageSnapshot> {
+    const result = await actions.dispatchWithResult('inspectStorage');
+    if (result.outcome === 'completed' && result.successResults[0]) {
+      return result.successResults[0];
+    }
+    throw new Error('Storage inspection failed');
+  }
+
+  let inFlight: Promise<StorageSnapshot> | undefined;
+
+  return function inspectStorage() {
+    inFlight ??= inspect().finally(() => {
+      inFlight = undefined;
+    });
+    return inFlight;
+  };
+}
+```
+
+제품의 Android 17 x86_64 에뮬레이터에서 조회를 공유하자 WebView 직접 응답 경로의 실제 Context-Action 호출은 122회에서 98회로, SQLite 읽기는 124회에서 100회로 줄었다. 조건마다 두 번 실행해 요청 122건을 측정했고 렌더러 왕복 p95는 30.0ms에서 22.0ms로 줄었다. 측정 팩은 비행기 모드에서 동작했고 조건마다 체크포인트 쓰기가 24회 커밋됐다. [제품 계측과 재현 조건](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/docs/CROSS_PLATFORM_RUNTIME.md#L147-L173)
+
+**액션 실행과 실제 저장 결과를 각각 확인한다.** 평가 액션은 결과를 반환하는 핸들러를 하나 등록한다. 호출자는 `outcome === 'completed'`를 확인하고 `successResults[0]`에 담긴 응답의 `response.success`를 확인한다. 리비전 충돌이나 필수 근거 누락으로 저장이 실패해도 디스패치는 완료될 수 있다. 저장 트랜잭션을 커밋한 뒤 성공을 반환하고, 커밋된 결과로 화면을 갱신하며 최초 완료에서만 이벤트를 알린다. 저장 트랜잭션에서 같은 쓰기 ID의 재시도를 확인하고, 동시 쓰기는 요청의 예상 리비전과 저장된 리비전을 비교해 처리한다. [평가 액션](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/apps/web/src/features/evaluation/evaluationRuntime.ts#L205-L267) · [완료 이벤트](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/apps/web/src/features/bridge/learningBridgeHost.ts#L250-L264)
+
+**빈번한 입력은 팩에서 처리한다.** 손글씨 팩은 포인터 입력과 Canvas 렌더링을 자체 처리하며, 남은 그리기 작업은 `requestAnimationFrame`으로 묶는다. 완성된 획은 팩의 로컬 IndexedDB에 저장한다. 호스트에는 체크포인트 저장, 평가 근거 기록, 평가 완료처럼 앱 수준의 작업을 보낸다. [입력과 렌더링 경로](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/docs/HANDWRITING_PERFORMANCE.md#L5-L9) · [획과 체크포인트 저장](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/apps/web/platform-static/contents/handwriting-practice/16/practice.js#L353-L389)
+
 ### 배치 결과 수집
 
 ```typescript

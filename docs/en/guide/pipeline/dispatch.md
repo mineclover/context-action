@@ -460,6 +460,50 @@ function InefficientComponent() {
 }
 ```
 
+### Offline learning app case study
+
+The PWA and Android hosts used the public `@context-action/core@2.0.0` API for storage queries and evaluation actions. Each runtime creates one typed `ActionRegister` and registers its handlers once. Use `registerResult` with `dispatchWithResult` when callers need a result, and use `registerCommand` with `dispatch` for lifecycle notifications whose callers need no result. [Product integration guide](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/docs/CROSS_PLATFORM_RUNTIME.md#L35-L39)
+
+**Share overlapping reads.** This example adapts the storage reader for one host scope. Concurrent callers share the same pending promise. Clearing it in `finally` allows the next call to read fresh data after success or failure. For keyed WebView reads, scope sharing to the same host session and include every argument that can change the result. Send each caller a response with its original request ID. [Storage reader](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/packages/platform-runtime/src/index.ts#L25-L57) · [WebView bridge](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/apps/mobile/src/observationBridge.ts#L224-L254)
+
+<!-- @context-action-compile -->
+```typescript
+import { ActionRegister } from '@context-action/core';
+
+type StorageSnapshot = { availableBytes: number };
+
+export function createStorageReader(readHost: () => Promise<StorageSnapshot>) {
+  const actions = new ActionRegister<
+    { inspectStorage: undefined },
+    { inspectStorage: StorageSnapshot }
+  >();
+  actions.registerResult('inspectStorage', readHost);
+
+  async function inspect(): Promise<StorageSnapshot> {
+    const result = await actions.dispatchWithResult('inspectStorage');
+    if (result.outcome === 'completed' && result.successResults[0]) {
+      return result.successResults[0];
+    }
+    throw new Error('Storage inspection failed');
+  }
+
+  let inFlight: Promise<StorageSnapshot> | undefined;
+
+  return function inspectStorage() {
+    inFlight ??= inspect().finally(() => {
+      inFlight = undefined;
+    });
+    return inFlight;
+  };
+}
+```
+
+On the product's Android 17 x86_64 emulator, overlapping read sharing reduced actual Context-Action calls from 122 to 98 and SQLite reads from 124 to 100 on the direct WebView reply path. Renderer round-trip p95 fell from 30.0 to 22.0 ms across two runs and 122 requests per condition. The test pack ran in airplane mode and committed 24 checkpoint writes per condition. [Product benchmark and test setup](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/docs/CROSS_PLATFORM_RUNTIME.md#L147-L173)
+
+**Check the action outcome and the save result.** The evaluation actions have a single result-producing handler. After checking `outcome === 'completed'`, the caller reads the handler response from `successResults[0]` and checks its domain field `response.success`. A revision conflict or missing required evidence can arrive as a domain failure in a completed dispatch. Await the storage transaction before returning success. Update the UI from the committed result and emit the completion event only on the first successful completion. Identify retried writes with a stable write ID and check the expected revision in the storage transaction before accepting a concurrent write. [Evaluation actions](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/apps/web/src/features/evaluation/evaluationRuntime.ts#L205-L267) · [Completion event](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/apps/web/src/features/bridge/learningBridgeHost.ts#L250-L264)
+
+**Keep high-frequency input local.** The handwriting pack handles pointer samples and Canvas rendering locally, using `requestAnimationFrame` to batch pending work. Completed strokes go to the pack's local IndexedDB. The host receives app-level actions for checkpoints, evaluation evidence, and completion. [Input and rendering path](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/docs/HANDWRITING_PERFORMANCE.md#L5-L9) · [Local stroke and checkpoint storage](https://github.com/mineclover/offline-learning-platform/blob/9d36102bd3fe01e87761c1f54cda21f7eb5a54f2/apps/web/platform-static/contents/handwriting-practice/16/practice.js#L353-L389)
+
 ### Batch Result Collection
 
 ```typescript
